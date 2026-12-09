@@ -5,6 +5,7 @@ import {
 import { computeTodos } from '../todos.js';
 import { renderActSheet, stockCheck } from '../techsheet.js';
 import { loadGigContext } from './home.js';
+import { posterBlock } from '../poster.js';
 
 const TIME_FIELDS = [['load_in', 'Load-in'], ['soundcheck', 'Soundcheck'], ['doors', 'Doors'], ['curfew', 'Curfew']];
 
@@ -120,6 +121,8 @@ export async function render(el, params) {
         </div></div>`).join('')}
       ${canEdit ? `<form class="card stack" id="gf"><h2 style="margin-top:0">Gig details</h2>${gigForm(g, await promoters())}
         <div class="row"><button class="primary">Save</button>${can('admin') ? '<button type="button" class="danger" id="del">Delete gig</button>' : ''}</div></form>` : ''}`;
+    const canPoster = canEdit || mySlots.length > 0;
+    if (g.poster_path || canPoster) pane.prepend(posterBlock(g, canPoster, reload));
     pane.querySelectorAll('[data-confirm]').forEach((b) => b.addEventListener('click', async () => {
       await q(sb.rpc('confirm_slot', { p_slot: b.dataset.slot, p_part: b.dataset.confirm }));
       toast('Confirmed — thanks');

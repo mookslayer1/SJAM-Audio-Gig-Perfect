@@ -1,4 +1,5 @@
 import { sb, state, go, can } from '../app.js';
+import { posterUrl } from '../poster.js';
 import { esc, q, fmtDate, fmtTime, statusPill, todayISO, daysUntil } from '../ui.js';
 
 export async function loadGigContext(gigs) {
@@ -28,6 +29,7 @@ function card(g) {
     ? [['Load-in', g.load_in], ['Soundcheck', g.soundcheck], ['Doors', g.doors], ['Curfew', g.curfew]]
     : [['Doors', g.doors], ['Curfew', g.curfew]];
   return `<article class="card gigcard" data-gig="${g.id}">
+    ${g.poster_path ? `<img class="poster" src="${posterUrl(g.poster_path)}" alt="Poster for ${esc(head)}" loading="lazy">` : ''}
     <div class="row between"><span class="muted">${when}</span>${statusPill(g.status)}</div>
     <div class="head">${esc(head)}</div>
     ${support ? `<div class="muted small">+ ${esc(support)}</div>` : g.title && slots.length ? `<div class="muted small">${esc(g.title)}</div>` : ''}
