@@ -1,7 +1,10 @@
 import { sb, state, refreshSession, route } from '../app.js';
 import { esc, q, toast } from '../ui.js';
 
-export function render(el) {
+export async function render(el) {
+  // Tour-only people (e.g. a tour manager) belong in Tour Perfect
+  const { data: tours } = await sb.rpc('my_tours');
+  if (tours && tours.length) { location.href = 'tour/'; return; }
   el.innerHTML = `<div class="card stack" style="max-width:560px;margin:4vh auto">
     <h1>Welcome${state.profile?.full_name ? ', ' + esc(state.profile.full_name) : ''}</h1>
     <p>You're signed in as <strong>${esc(state.user.email)}</strong>, but you're not part of a venue yet.</p>
@@ -13,6 +16,7 @@ export function render(el) {
       <label>Venue name<input name="name" required placeholder="Little Buildings"></label>
       <button class="primary">Create venue</button>
     </form>
+    <p class="small muted">Touring artist or tour manager? <a href="tour/">Open Tour Perfect</a>.</p>
     <button id="out" class="small">Sign out</button>
   </div>`;
   el.querySelector('#recheck').onclick = async () => { await refreshSession(); route(); };

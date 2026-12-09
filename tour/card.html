@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Contact card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#0e1011);--card:light-dark(#fff,#181b1e);--ink:light-dark(#16181b,#ecebe7);--mut:light-dark(#62666c,#9aa0a6);--line:light-dark(#e3e4e6,#2a2d31);--acc:#0f7f81}
+:root[data-acc=rust]{--acc:#a8432a}:root[data-acc=ink]{--acc:light-dark(#16181b,#ecebe7)}:root[data-acc=gold]{--acc:#b07a10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;min-height:100vh;display:grid;place-items:start center;padding:clamp(16px,6vw,48px) 16px}
+.card{width:min(440px,100%);background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.08)}
+.top{background:var(--acc);height:84px}
+.body{padding:0 24px 24px;margin-top:-44px}
+.av{width:88px;height:88px;border-radius:50%;background:var(--card);border:4px solid var(--card);display:grid;place-items:center;font-weight:800;font-size:32px;color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+h1{font-size:28px;line-height:1.15;margin:12px 0 2px;font-weight:800}
+.role{margin:0;font-weight:600}
+.co{margin:0;color:var(--mut)}
+.blurb{margin:12px 0 0;color:var(--mut)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:20px 0 8px}
+a.btn,button.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font:600 16px Archivo,system-ui,sans-serif;cursor:pointer;padding:0 12px;text-align:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-acc=ink] .btn.pri{color:var(--card)}
+.links{display:grid;gap:8px;margin-top:14px}
+.links a{justify-content:space-between}
+.links a span{color:var(--mut);font-weight:400;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:12px;max-width:60%}
+.det{margin:16px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.det li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.det li b{font-weight:600;color:var(--mut)}
+.det li a{color:var(--ink);overflow-wrap:anywhere;text-align:right}
+.empty{padding:40px 24px;text-align:center;color:var(--mut)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="card" id="card"><p class="empty">Loading…</p></main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+{
+const C=window.TOUR_CONFIG||{},$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')+new URL(u).pathname.replace(/\/$/,'')}catch(e){return''}};
+const vEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
+function vcard(c){
+  const parts=String(c.name||'').trim().split(/\s+/),last=parts.length>1?parts.pop():'',first=parts.join(' ');
+  const L=['BEGIN:VCARD','VERSION:3.0','N:'+vEsc(last)+';'+vEsc(first)+';;;','FN:'+vEsc(c.name)];
+  if(c.company)L.push('ORG:'+vEsc(c.company));if(c.role)L.push('TITLE:'+vEsc(c.role));
+  if(c.phone)L.push('TEL;TYPE=CELL:'+vEsc(c.phone));if(c.email)L.push('EMAIL;TYPE=WORK:'+vEsc(c.email));
+  if(safe(c.website))L.push('URL:'+vEsc(c.website));
+  for(const l of c.links||[])if(safe(l.url))L.push('URL;TYPE='+vEsc((l.label||'link').replace(/[^\w ]/g,''))+':'+vEsc(l.url));
+  L.push('URL;TYPE=card:'+vEsc(location.href));L.push('END:VCARD');return L.join('\r\n');
+}
+function show(c){
+  document.title=(c.name||'Contact')+(c.company?' – '+c.company:'');
+  document.documentElement.dataset.acc=['rust','ink','gold'].includes(c.accent)?c.accent:'turq';
+  const ini=String(c.name||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+  const tel=String(c.phone||'').replace(/[^\d+]/g,'');
+  const links=(c.links||[]).filter(l=>safe(l.url));
+  $('card').innerHTML=`<div class="top"></div><div class="body">
+    <div class="av" aria-hidden="true">${esc(ini)}</div>
+    <h1>${esc(c.name)}</h1>${c.role?`<p class="role">${esc(c.role)}</p>`:''}${c.company?`<p class="co">${esc(c.company)}</p>`:''}
+    ${c.blurb?`<p class="blurb">${esc(c.blurb)}</p>`:''}
+    <div class="acts">${tel?`<a class="btn pri" href="tel:${esc(tel)}">Call</a>`:''}${c.email?`<a class="btn${tel?'':' pri'}" href="mailto:${esc(c.email)}">Email</a>`:''}<button class="btn" id="save" type="button">Save contact</button></div>
+    ${links.length||safe(c.website)?`<div class="links">${safe(c.website)?`<a class="btn" href="${esc(c.website)}" target="_blank" rel="noopener">Website<span>${esc(host(c.website))}</span></a>`:''}${links.map(l=>`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||'Link')}<span>${esc(host(l.url))}</span></a>`).join('')}</div>`:''}
+    <ul class="det">${c.phone?`<li><b>Phone</b><a href="tel:${esc(tel)}">${esc(c.phone)}</a></li>`:''}${c.email?`<li><b>Email</b><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`:''}${c.location?`<li><b>Based in</b><span>${esc(c.location)}</span></li>`:''}</ul>
+  </div>`;
+  $('save').onclick=()=>{const b=new Blob([vcard(c)],{type:'text/vcard'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(c.name||'contact').replace(/[^\w]+/g,'-')+'.vcf';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+}
+async function go(){
+  const id=new URLSearchParams(location.search).get('c')||'';
+  if(!id||!window.supabase||!C.supabaseUrl){$('card').innerHTML='<p class="empty">This card link isn’t complete.</p>';return}
+  const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey,{auth:{persistSession:false}});
+  const{data,error}=await sb.from('tour_items').select('data').eq('col','card').eq('id',id).maybeSingle();
+  if(error){$('card').innerHTML='<p class="empty">Couldn’t load this card – check your connection and try again.</p>';return}
+  if(!data||!data.data){$('card').innerHTML='<p class="empty">This card doesn’t exist any more.</p>';return}
+  show(data.data);
+}
+go();
+}
+</script>
+</body>
+</html>

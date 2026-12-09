@@ -1,10 +1,17 @@
-# SJAM Gig Perfect
+# SJAM Gig Perfect and Tour Perfect
 
 Gig planning for venues, crews and artists, by SJAM Audio. Pilot venue: Little Buildings.
 
 **Live site:** https://mookslayer1.github.io/SJAM-Audio-Gig-Perfect/
 
-## What it does (Phase 1)
+## Two front doors, one system
+
+- **Gig Perfect** (venues, crews, promoters): https://gigperfect.sjamaudio.com/
+- **Tour Perfect** (touring artists and tour managers): https://gigperfect.sjamaudio.com/tour/ — the Cast Iron Shoes tour planner, moved here on 9 Dec 2026. It keeps its own look and features (Plan, Map, Money, Stays, Ask, PDFs, tour poster, contact cards) and stores each tour in `tour_items`, visible only to that tour's members.
+
+Both share one Supabase project and one set of logins. Tour members are added with `tour_invites` and accepted on sign-in, like venue invites.
+
+## What Gig Perfect does (Phase 1)
 
 - **Home:** swipe through the next gigs, with times, ticket sales, contact and each person's own to-do list
 - **Calendar:** month view with status colours; tap an empty day to pencil a gig
