@@ -13,7 +13,22 @@ export function render(el) {
   <div class="card"><h2 style="margin-top:0">Your venues</h2>
     ${state.venues.map((v) => `<div>${esc(v.name)} <span class="muted">· ${ROLE_LABEL[v.role]}</span></div>`).join('')}
   </div>
+  <form class="card stack" id="pw"><h2 style="margin-top:0">Password</h2>
+    <p class="small muted">Set or change a password so you can sign in without an email link. At least 8 characters.</p>
+    <label>New password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+    <label>Type it again<input type="password" name="again" minlength="8" required autocomplete="new-password"></label>
+    <button class="primary">Save password</button>
+  </form>
   <button id="out">Sign out</button>`;
+  el.querySelector('#pw').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.password.value !== f.again.value) return toast('The two passwords don\'t match', true);
+    const { error } = await sb.auth.updateUser({ password: f.password.value });
+    if (error) return toast(error.message, true);
+    f.reset();
+    toast('Password saved. You can now sign in with it.');
+  });
   el.querySelector('#pf').addEventListener('submit', async (e) => {
     e.preventDefault();
     const d = formData(e.target);
