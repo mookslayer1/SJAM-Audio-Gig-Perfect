@@ -6,6 +6,7 @@ import { computeTodos } from '../todos.js';
 import { renderActSheet, stockCheck } from '../techsheet.js';
 import { loadGigContext } from './home.js';
 import { posterBlock } from '../poster.js';
+import { crewBox, peopleMap, personName } from '../crew.js';
 
 const TIME_FIELDS = [['load_in', 'Load-in'], ['soundcheck', 'Soundcheck'], ['doors', 'Doors'], ['curfew', 'Curfew']];
 
@@ -63,7 +64,7 @@ async function renderNew(el, date) {
 export async function render(el, params) {
   if (params[0] === 'new') return renderNew(el, params[1]);
   const gigId = params[0];
-  const g = await q(sb.from('gigs').select('*, gig_slots(*)').eq('id', gigId).maybeSingle());
+  const g = await q(sb.from('gigs').select('*, gig_slots(*), gig_crew(*)').eq('id', gigId).maybeSingle());
   if (!g) { el.innerHTML = '<div class="card">This gig doesn\'t exist or isn\'t shared with you.</div>'; return; }
   g.gig_slots.sort((a, b) => a.position - b.position);
   const ctx = await loadGigContext([g]);
@@ -121,6 +122,12 @@ export async function render(el, params) {
         </div></div>`).join('')}
       ${canEdit ? `<form class="card stack" id="gf"><h2 style="margin-top:0">Gig details</h2>${gigForm(g, await promoters())}
         <div class="row"><button class="primary">Save</button>${can('admin') ? '<button type="button" class="danger" id="del">Delete gig</button>' : ''}</div></form>` : ''}`;
+    if (can('admin', 'engineer')) {
+      const people = await peopleMap();
+      const box = crewBox(g, g.gig_crew || [], people, reload);
+      const first = pane.querySelector('.card');
+      first ? first.after(box) : pane.append(box);
+    }
     const canPoster = canEdit || mySlots.length > 0;
     if (g.poster_path || canPoster) pane.prepend(posterBlock(g, canPoster, reload));
     pane.querySelectorAll('[data-confirm]').forEach((b) => b.addEventListener('click', async () => {
@@ -201,9 +208,12 @@ export async function render(el, params) {
     }
     const flags = stockCheck(g.gig_slots, tpMap, equipment);
     const venuePack = await q(sb.from('venue_packs').select('desk, stagebox, monitors').eq('venue_id', state.venue.venue_id).maybeSingle());
+    const crewPeople = (g.gig_crew || []).length ? await peopleMap() : {};
+    const crewLine = (g.gig_crew || []).map((c) => `${esc(c.role)}: ${esc(personName(crewPeople, c.user_id))}`).join(' · ');
     pane.innerHTML = `<div class="card sheet">
       <div class="row between"><h2 style="margin:0">Tech sheet</h2><button class="no-print" id="print">Print day sheet</button></div>
       <div class="small muted">${fmtLongDate(g.gig_date)} · ${TIME_FIELDS.filter(([k]) => g[k]).map(([k, l]) => `${l} ${fmtTime(g[k])}`).join(' · ')}</div>
+      <div class="small">${crewLine ? 'Crew: ' + crewLine : '<span class="flag">No engineer rostered</span>'}</div>
       ${venuePack?.desk ? `<div class="small muted">Desk: ${esc(venuePack.desk)}${venuePack.stagebox ? ' · Stagebox: ' + esc(venuePack.stagebox) : ''}</div>` : ''}
       ${equipment ? (flags.length ? `<div class="reqbox"><strong>Stock check</strong>${flags.map((f) => `<div class="flag ${f.level === 'amber' ? 'amber' : ''}">${f.level === 'amber' ? '•' : '!'} ${esc(f.text)}</div>`).join('')}</div>`
         : g.gig_slots.length ? '<div class="reqbox ok">Stock check: the venue has enough kit for every act (assuming full changeovers).</div>' : '') : ''}

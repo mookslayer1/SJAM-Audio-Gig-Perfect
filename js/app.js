@@ -9,8 +9,8 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
 export const state = { session: null, user: null, profile: null, venues: [], venue: null, role: null };
 
 const NAV = {
-  admin: [['home', '⌂', 'Home'], ['calendar', '▦', 'Calendar'], ['acts', '♫', 'Acts'], ['venue', '⌖', 'Venue'], ['stock', '🎤', 'Stock'], ['people', '☺', 'People']],
-  engineer: [['home', '⌂', 'Home'], ['calendar', '▦', 'Calendar'], ['acts', '♫', 'Acts'], ['venue', '⌖', 'Venue'], ['stock', '🎤', 'Stock']],
+  admin: [['home', '⌂', 'Home'], ['calendar', '▦', 'Calendar'], ['acts', '♫', 'Acts'], ['venue', '⌖', 'Venue'], ['crew', '🎛', 'Crew'], ['stock', '🎤', 'Stock'], ['people', '☺', 'People']],
+  engineer: [['home', '⌂', 'Home'], ['crew', '🎛', 'Crew'], ['calendar', '▦', 'Calendar'], ['acts', '♫', 'Acts'], ['venue', '⌖', 'Venue'], ['stock', '🎤', 'Stock']],
   promoter: [['home', '⌂', 'Home'], ['calendar', '▦', 'Calendar'], ['acts', '♫', 'Acts'], ['venue', '⌖', 'Venue']],
   bar: [['home', '⌂', 'Home'], ['calendar', '▦', 'Calendar'], ['venue', '⌖', 'Venue']],
   door: [['home', '⌂', 'Home'], ['calendar', '▦', 'Calendar']],
@@ -26,6 +26,7 @@ const ROUTES = {
   act: () => import('./views/act.js'),
   venue: () => import('./views/venue.js'),
   stock: () => import('./views/stock.js'),
+  crew: () => import('./views/crew.js'),
   people: () => import('./views/people.js'),
   profile: () => import('./views/profile.js'),
 };

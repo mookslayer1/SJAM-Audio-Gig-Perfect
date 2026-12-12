@@ -32,6 +32,7 @@ function card(g) {
     ${g.poster_path ? `<img class="poster" src="${posterUrl(g.poster_path)}" alt="Poster for ${esc(head)}" loading="lazy">` : ''}
     <div class="row between"><span class="muted">${when}</span>${statusPill(g.status)}</div>
     <div class="head">${esc(head)}</div>
+    ${(g.gig_crew || []).some((c) => c.user_id === state.user.id) ? `<div class="small" style="color:var(--accent)">You're on: ${esc(g.gig_crew.find((c) => c.user_id === state.user.id).role)}</div>` : ''}
     ${support ? `<div class="muted small">+ ${esc(support)}</div>` : g.title && slots.length ? `<div class="muted small">${esc(g.title)}</div>` : ''}
     <div class="row small" style="margin:.6rem 0">${times.filter(([, t]) => t).map(([l, t]) => `<span>${l} <strong>${fmtTime(t)}</strong></span>`).join('') || '<span class="muted">Times not set</span>'}</div>
     ${showTickets ? `<div class="row between small"><span>${can('bar') ? 'Expected' : 'Tickets'}</span><span>${g.tickets_sold} / ${g.capacity}</span></div><div class="bar"><div style="width:${pct}%"></div></div>` : ''}
@@ -40,7 +41,7 @@ function card(g) {
 }
 
 export async function render(el) {
-  const gigs = await q(sb.from('gigs').select('*, gig_slots(*)')
+  const gigs = await q(sb.from('gigs').select('*, gig_slots(*), gig_crew(user_id, role)')
     .eq('venue_id', state.venue.venue_id).gte('gig_date', todayISO()).neq('status', 'cancelled')
     .order('gig_date').limit(12));
   const next = gigs.slice(0, 6);
